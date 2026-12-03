@@ -9,6 +9,7 @@ interface Props {
   ogImage?: string;
   canonical?: string;
   preloadImage?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   ogImage,
   canonical,
   preloadImage,
+  noindex = false,
 } = Astro.props;
 
 const db = getDB(Astro.locals);
@@ -99,6 +101,13 @@ const schoolSchema = {
     "closes": "17:00"
   },
   "priceRange": "$$",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": (dbSettings as any).google_rating_value || "5.0",
+    "reviewCount": Number((dbSettings as any).google_reviews_count) || 140,
+    "bestRating": "5",
+    "worstRating": "1"
+  },
   "sameAs": sameAsLinks
 };
 ---
@@ -118,11 +127,12 @@ const schoolSchema = {
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{finalTitle}</title>
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
     <!-- Canonical URL -->
-    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
