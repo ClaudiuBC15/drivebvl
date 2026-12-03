@@ -29,9 +29,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      alias: {
-        'react-dom/server': 'react-dom/server.edge',
-      },
+      alias: (import.meta.env?.PROD || process.argv.includes('build'))
+        ? { 'react-dom/server': 'react-dom/server.edge' }
+        : undefined,
     },
     cacheDir: '.vite-cache',
     server: {
